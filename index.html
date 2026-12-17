@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lotin ↔ Kirill</title>
+  <style>
+    :root {
+      --bg: #f6f1e7;
+      --card: #fffdf8;
+      --ink: #23211d;
+      --muted: #7a7468;
+      --accent: #1f6f5c;
+      --line: #e3dccd;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 10%, #efe4cf 0, transparent 40%),
+        radial-gradient(circle at 85% 90%, #dcebe4 0, transparent 45%),
+        var(--bg);
+      color: var(--ink);
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    main { width: min(880px, 100%); }
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      margin: 0 0 6px;
+      letter-spacing: -0.02em;
+    }
+    p.sub { margin: 0 0 22px; color: var(--muted); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 18px 40px -28px rgba(35, 33, 29, 0.45);
+      padding: 18px;
+    }
+    .bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    button {
+      font: inherit;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 14px;
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .panes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 680px) { .panes { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+    textarea {
+      width: 100%;
+      min-height: 190px;
+      resize: vertical;
+      font: inherit;
+      font-size: 1.02rem;
+      line-height: 1.55;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+    .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 12px; flex-wrap: wrap; }
+    .hint { font-size: 0.85rem; color: var(--muted); }
+    .copy { background: var(--ink); color: #fff; border-color: var(--ink); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Lotin ↔ Kirill</h1>
+    <p class="sub">O'zbek matnini ikki yozuv o'rtasida bir zumda o'giring.</p>
+    <section class="card">
+      <div class="bar">
+        <button id="toCyr" aria-pressed="true">Lotin → Kirill</button>
+        <button id="toLat" aria-pressed="false">Kirill → Lotin</button>
+      </div>
+      <div class="panes">
+        <div>
+          <label for="input">Matn</label>
+          <textarea id="input" placeholder="O'zbekiston — mening vatanim...">O'zbekiston — mening vatanim!</textarea>
+        </div>
+        <div>
+          <label for="output">Natija</label>
+          <textarea id="output" readonly></textarea>
+        </div>
+      </div>
+      <div class="foot">
+        <span class="hint">o', g', sh, ch, yo, yu, ya, q, x, h qoidalari bilan</span>
+        <button class="copy" id="copyBtn">Nusxa olish</button>
+      </div>
+    </section>
+  </main>
+  <script type="module">
+    import { convert } from "./src/translit.js";
+    const input = document.getElementById("input");
+    const output = document.getElementById("output");
+    const toCyr = document.getElementById("toCyr");
+    const toLat = document.getElementById("toLat");
+    const copyBtn = document.getElementById("copyBtn");
+    let direction = "cyrillic";
+
+    function render() {
+      output.value = convert(input.value, direction);
+    }
+    toCyr.addEventListener("click", () => {
+      direction = "cyrillic";
+      toCyr.setAttribute("aria-pressed", "true");
+      toLat.setAttribute("aria-pressed", "false");
+      render();
+    });
+    toLat.addEventListener("click", () => {
+      direction = "latin";
+      toLat.setAttribute("aria-pressed", "true");
+      toCyr.setAttribute("aria-pressed", "false");
+      render();
+    });
+    input.addEventListener("input", render);
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(output.value);
+        copyBtn.textContent = "Nusxa olindi ✓";
+        setTimeout(() => (copyBtn.textContent = "Nusxa olish"), 1400);
+      } catch {
+        output.select();
+      }
+    });
+    render();
+  </script>
+</body>
+</html>

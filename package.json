@@ -1,0 +1,13 @@
+{
+  "name": "lotin-kirill",
+  "version": "1.0.0",
+  "description": "O'zbek lotin va kirill yozuvlari o'rtasida transliteratsiya",
+  "type": "module",
+  "bin": {
+    "lotin-kirill": "./cli.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 4173"
+  }
+}
